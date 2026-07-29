@@ -1,0 +1,108 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   AUREA — Capa base
+   Ajustes globales de documento y tipografía. Nada específico de página.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01';
+    font-variation-settings: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Sin transición: al cambiar de tema, animar el color de cada elemento
+       produce un barrido sucio. El cambio debe ser instantáneo. */
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    /* Poppins es geométrica y ancha: un tracking ligeramente negativo la
+       compacta en titulares sin quitarle la redondez, que es de donde sale
+       su carácter cordial. */
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Tailwind 4 retiró el `cursor: pointer` que su preflight ponía en los
+     botones, así que el navegador les deja la flecha por defecto y no parecen
+     pulsables. Se restituye aquí, una vez, en lugar de repetir la clase en
+     cada componente. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  /* En pantallas táctiles los controles de icono crecen hasta el mínimo de
+     44x44 recomendado; con ratón se quedan compactos, que es donde una
+     interfaz densa como el panel lo agradece. */
+  @media (pointer: coarse) {
+    .toque-amplio {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  /* Anillo de foco único para todo el sistema. Solo :focus-visible, para que
+     el clic con ratón no lo dispare. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Las cifras del panel deben alinearse en columna. */
+  .tabular,
+  table td,
+  table th {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: var(--brand-soft);
+    color: var(--brand-soft-fg);
+  }
+
+  ::placeholder {
+    color: var(--fg-subtle);
+  }
+
+  /* La barra de scroll también forma parte de la marca en tema oscuro. */
+  * {
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+/* Punto de entrada de estilos. El orden importa: Tailwind primero para que
+   sus capas existan, luego los tokens, la base y las utilidades propias. */
+@import 'tailwindcss';
+@import './tokens.css';
+@import './base.css';
+@import './utilities.css';

@@ -1,0 +1,283 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   AUREA — Tokens de marca
+   Compartido tal cual entre aurea-web y aurea-admin. Si algo cambia aquí,
+   se copia al otro repo sin adaptaciones: es el contrato visual común.
+
+   Dirección: "Soft UI" profesional. Superficies opacas, sombras suaves en
+   capas, radios generosos. Nada de cristal ni translucidez: la legibilidad
+   manda, y sobre todo en el panel.
+
+   Tres capas, en este orden:
+     1. Primitivas   — la paleta cruda. No cambian con el tema.
+     2. Semánticas   — qué significa cada color. AQUÍ vive claro/oscuro.
+     3. Puente       — expone las semánticas como utilidades de Tailwind.
+
+   Regla: los componentes usan SOLO la capa semántica (bg-surface, text-fg,
+   border-line). Tocar una primitiva directamente rompe el tema oscuro.
+
+   Contraste: las 34 parejas del sistema pasan WCAG AA (≥4.5:1) en ambos
+   temas. Si cambias un valor, vuelve a comprobarlo antes de darlo por bueno.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* El toggle escribe la clase .dark en <html>; no dependemos de la preferencia
+   del SO en el CSS porque el usuario puede forzar un tema desde la interfaz.
+   La resolución de "system" ocurre en ThemeProvider.tsx. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ─────────────────────────────────────────────────────────────────────────
+   1. PRIMITIVAS
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Azul de marca. Un azul de cielo, luminoso y cordial: más claro y menos
+     verdoso que el petróleo anterior, que resultaba severo. Sigue lejos del
+     azul por defecto de Bootstrap, que es más saturado y frío. */
+  --color-azul-50: #eff5fd;
+  --color-azul-100: #dceafb;
+  --color-azul-200: #bad4f5;
+  --color-azul-300: #8db6ec;
+  --color-azul-400: #5d93df;
+  --color-azul-500: #3b75cd;
+  --color-azul-600: #2c5fb4;
+  --color-azul-700: #254e93;
+  --color-azul-800: #224176;
+  --color-azul-900: #1f375f;
+  --color-azul-950: #14223a;
+
+  /* Ámbar tostado. El azul aporta confianza pero es frío, y esto es comida:
+     el acento cálido es lo que despierta el apetito. Terracota antes que
+     dorado, que quedaba distante. */
+  --color-ambar-50: #fef4ec;
+  --color-ambar-100: #fce6d3;
+  --color-ambar-200: #f8cba6;
+  --color-ambar-300: #f2a96f;
+  --color-ambar-400: #e9873f;
+  --color-ambar-500: #d96c22;
+  /* 600 es el ámbar "seguro": 4.87:1 sobre blanco, válido como texto. */
+  --color-ambar-600: #b5561a;
+  --color-ambar-700: #8e4315;
+  --color-ambar-900: #3a1c0a;
+
+  /* Neutros casi puros, con un punto mínimo de azul. Un gris frío junto a un
+     azul cordial lo enfría de vuelta; este es más acogedor. */
+  --color-gris-50: #f8f9fb;
+  --color-gris-100: #f1f3f7;
+  --color-gris-200: #e4e8ee;
+  --color-gris-300: #cfd5de;
+  --color-gris-400: #a0a9b6;
+  /* Los medios pasos 450 y 550 son para el texto más tenue: el 500 no llega
+     a AA en ninguno de los dos temas. */
+  --color-gris-450: #8b95a3;
+  --color-gris-500: #737e8c;
+  --color-gris-550: #616b78;
+  --color-gris-600: #545e6b;
+  --color-gris-700: #3f4854;
+  --color-gris-800: #2c333d;
+  --color-gris-850: #232932;
+  --color-gris-900: #1a1f27;
+  --color-gris-925: #14181f;
+  --color-gris-950: #0d1116;
+
+  /* Tipografía. Poppins es geométrica de trazo circular: esa redondez es lo
+     que la hace cordial sin dejar de ser corporativa. Plus Jakarta Sans para
+     texto e interfaz, muy legible en cuerpos pequeños. */
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radios generosos: el redondeo es la mitad de la sensación de cercanía. */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+
+  /* Curvas de animación */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   2. SEMÁNTICAS — tema claro (por defecto)
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: light;
+
+  /* Superficies, de atrás hacia delante */
+  --bg: var(--color-gris-50);
+  --bg-subtle: var(--color-gris-100);
+  --surface: #ffffff;
+  --surface-subtle: var(--color-gris-50);
+  --surface-raised: #ffffff;
+  --surface-inverse: var(--color-azul-950);
+
+  /* Trazos */
+  --line: var(--color-gris-200);
+  --line-strong: var(--color-gris-300);
+
+  /* Texto */
+  --fg: var(--color-gris-900);
+  --fg-muted: var(--color-gris-600);
+  --fg-subtle: var(--color-gris-550);
+  --fg-on-brand: #ffffff;
+  --fg-on-danger: #ffffff;
+  --fg-inverse: var(--color-gris-50);
+
+  /* Marca */
+  --brand: var(--color-azul-600);
+  --brand-hover: var(--color-azul-700);
+  --brand-active: var(--color-azul-800);
+  --brand-soft: var(--color-azul-100);
+  --brand-soft-fg: var(--color-azul-900);
+  --ring: var(--color-azul-500);
+
+  /* Acento */
+  --accent: var(--color-ambar-600);
+  --accent-soft: var(--color-ambar-100);
+  --accent-soft-fg: var(--color-ambar-700);
+
+  /* Estados de sistema */
+  --success: #1c7f55;
+  --success-soft: #dbf1e6;
+  --success-soft-fg: #145c3d;
+
+  --warning: #9a6614;
+  --warning-soft: #fbeed3;
+  --warning-soft-fg: #7a5010;
+
+  --danger: #b3261e;
+  --danger-soft: #fbe2e0;
+  --danger-soft-fg: #8c1d17;
+
+  /* Velo tras diálogos y cajones. Oscuro en los dos temas: un velo claro no
+     separa del contenido, solo lo lava. */
+  --overlay: rgb(26 31 39 / 0.45);
+
+  /* Sombras suaves en capas: son ellas, y no los bordes duros, las que dan
+     profundidad en esta dirección. Teñidas de azul, porque un gris neutro
+     sobre fondo frío se ve muerto.
+     Se llaman --elev-* y no --shadow-* para no chocar con el namespace de
+     Tailwind, que es a donde las mapea la capa puente. */
+  --elev-xs: 0 1px 2px rgb(26 31 39 / 0.05);
+  --elev-sm: 0 1px 3px rgb(26 31 39 / 0.06), 0 1px 2px rgb(26 31 39 / 0.04);
+  --elev-md: 0 4px 10px rgb(26 31 39 / 0.06), 0 2px 4px rgb(26 31 39 / 0.04);
+  --elev-lg: 0 10px 24px rgb(26 31 39 / 0.08), 0 4px 8px rgb(26 31 39 / 0.04);
+  --elev-xl: 0 20px 44px rgb(26 31 39 / 0.10), 0 8px 16px rgb(26 31 39 / 0.05);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   2b. SEMÁNTICAS — tema oscuro
+   No es el claro invertido: el azul de marca sube a un tono claro (300) para
+   mantener contraste sobre fondo oscuro, y el texto sobre marca se oscurece.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dark {
+  color-scheme: dark;
+
+  --bg: var(--color-gris-950);
+  --bg-subtle: var(--color-gris-925);
+  --surface: var(--color-gris-900);
+  --surface-subtle: var(--color-gris-925);
+  --surface-raised: var(--color-gris-850);
+  --surface-inverse: var(--color-gris-50);
+
+  --line: var(--color-gris-800);
+  --line-strong: var(--color-gris-700);
+
+  --fg: var(--color-gris-100);
+  --fg-muted: var(--color-gris-400);
+  --fg-subtle: var(--color-gris-450);
+  --fg-on-brand: var(--color-azul-950);
+  /* En oscuro --danger es un salmón claro: el texto encima tiene que ser
+     oscuro. Con blanco se quedaba en 2.4:1. */
+  --fg-on-danger: #2f120f;
+  --fg-inverse: var(--color-gris-900);
+
+  --brand: var(--color-azul-300);
+  --brand-hover: var(--color-azul-200);
+  --brand-active: var(--color-azul-100);
+  --brand-soft: var(--color-azul-900);
+  --brand-soft-fg: var(--color-azul-200);
+  --ring: var(--color-azul-400);
+
+  --accent: var(--color-ambar-300);
+  --accent-soft: var(--color-ambar-900);
+  --accent-soft-fg: var(--color-ambar-200);
+
+  --success: #3fc48c;
+  --success-soft: #10352a;
+  --success-soft-fg: #7fdcb4;
+
+  --warning: #e0a33e;
+  --warning-soft: #3a2c11;
+  --warning-soft-fg: #f0cb85;
+
+  --danger: #f08a80;
+  --danger-soft: #3d1b18;
+  --danger-soft-fg: #f6b5ae;
+
+  --overlay: rgb(0 0 0 / 0.65);
+
+  /* En oscuro la sombra sola no separa planos: se apoya en un borde sutil.
+     Por eso las superficies elevadas además suben de tono (surface-raised). */
+  --elev-xs: 0 1px 2px rgb(0 0 0 / 0.30);
+  --elev-sm: 0 1px 3px rgb(0 0 0 / 0.40), 0 1px 2px rgb(0 0 0 / 0.28);
+  --elev-md: 0 4px 12px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.30);
+  --elev-lg: 0 12px 28px rgb(0 0 0 / 0.50), 0 4px 10px rgb(0 0 0 / 0.34);
+  --elev-xl: 0 24px 56px rgb(0 0 0 / 0.60), 0 8px 18px rgb(0 0 0 / 0.40);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   3. PUENTE A TAILWIND
+   `inline` hace que Tailwind emita var(--x) en lugar de resolver el valor,
+   que es justo lo que permite que bg-surface cambie al alternar el tema.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-inverse: var(--surface-inverse);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-on-brand: var(--fg-on-brand);
+  --color-fg-on-danger: var(--fg-on-danger);
+  --color-fg-inverse: var(--fg-inverse);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-active: var(--brand-active);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-fg: var(--brand-soft-fg);
+  --color-ring: var(--ring);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-fg: var(--success-soft-fg);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-fg: var(--warning-soft-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-fg: var(--danger-soft-fg);
+  --color-overlay: var(--overlay);
+
+  --shadow-xs: var(--elev-xs);
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
+  --shadow-lg: var(--elev-lg);
+  --shadow-xl: var(--elev-xl);
+}

@@ -1,0 +1,38 @@
+# Dependencias y compilados — cada app tiene además su propio .gitignore
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Entorno. Los .env.example SÍ se versionan: son la plantilla.
+.env
+.env.*
+!.env.example
+
+# Despliegue
+.vercel
+
+# Registros
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editores y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Maquetas de la dirección visual anterior (pastel), sustituida por el sistema
+# actual. Se conservan en disco como referencia, pero no forman parte del
+# proyecto: en el repositorio solo confundirían a quien lo revise.
+Aurea web/
+Aurea panel/

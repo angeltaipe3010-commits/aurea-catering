@@ -1,0 +1,128 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   AUREA — Utilidades propias
+   Solo patrones que se repiten lo bastante como para no querer reescribirlos.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Ancho de contenido común a toda la marca. Que el sitio y el panel usen la
+   misma medida es parte de que se sientan del mismo sistema. */
+@utility contenedor {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
+  }
+}
+
+/* ── El material del sistema ──────────────────────────────────────────────
+   Superficie opaca con sombra suave. Sustituye al cristal: sin translucidez
+   el texto se lee igual sobre cualquier fondo, y en el panel eso no es un
+   lujo sino un requisito.
+
+   El borde es casi invisible a propósito; quien separa los planos es la
+   sombra. En oscuro se invierte: la sombra apenas se ve y el borde carga
+   con el trabajo (ver --line en tokens.css). */
+@utility panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-sm);
+}
+
+/* Panel que además responde al cursor. Solo para tarjetas que son enlaces.
+   Se anima la sombra y un desplazamiento pequeño, nunca la escala: escalar
+   una tarjeta dentro de una grilla empuja a sus vecinas. */
+@utility panel-interactivo {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elev-sm);
+  cursor: pointer;
+  transition:
+    box-shadow 200ms var(--ease-out-soft),
+    transform 200ms var(--ease-out-soft),
+    border-color 200ms var(--ease-out-soft);
+
+  &:hover {
+    box-shadow: var(--elev-lg);
+    border-color: color-mix(in oklab, var(--brand) 35%, var(--line));
+    transform: translateY(-2px);
+  }
+
+  &:focus-within {
+    box-shadow: var(--elev-lg);
+    transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:focus-within {
+      transform: none;
+    }
+  }
+}
+
+/* Fila de chips que se desplaza en horizontal sin barra visible.
+   La barra se oculta a propósito: el siguiente chip queda medio asomado en el
+   borde, y ese recorte comunica que hay más mejor que una barra de 4 px. */
+@utility filtros-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Filete de ámbar: el detalle de marca. Un trazo cálido bajo un titular. */
+@utility filete {
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    color-mix(in oklab, var(--accent) 25%, transparent) 100%
+  );
+}
+
+/* Velo de color muy tenue para secciones destacadas. Sustituye al fondo
+   ambiental de manchas, que solo existía para dar algo que refractar al
+   cristal. */
+@utility velo-marca {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--brand) 7%, var(--surface)) 0%,
+    var(--surface) 55%,
+    color-mix(in oklab, var(--accent) 6%, var(--surface)) 100%
+  );
+}
+
+/* Malla sutil para fondos de sección. */
+@utility trama {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--line-strong) 70%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 1.5rem 1.5rem;
+}
+
+/* Texto que hereda el degradado de marca. Para cifras grandes y titulares
+   de hero, no para texto corrido. */
+@utility texto-marca {
+  background: linear-gradient(
+    135deg,
+    var(--brand) 0%,
+    color-mix(in oklab, var(--brand) 55%, var(--accent)) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
