@@ -1,39 +1,35 @@
-# Demos
+# Aurea Catering
 
-Repositorio con **tres aplicaciones independientes**, cada una desplegable por
-su cuenta.
+Sistema de catering corporativo formado por **dos aplicaciones independientes
+que comparten el sistema de diseño y los datos**. Proyecto de portafolio; Aurea
+Catering es una empresa ficticia.
 
-**Stack común:** React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Vercel
+**Stack:** React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Vercel
 
 ---
 
 ## Qué hay aquí
 
 ```
-portafolio/    Web personal — presentación y proyectos
-aurea-web/     Aurea Catering, sitio público            → puerto 5173
-aurea-admin/   Aurea Catering, panel interno            → puerto 5174
+aurea-web/     Sitio público — cataloga y vende          → puerto 5173
+aurea-admin/   Panel interno — gestiona, tras login      → puerto 5174
 supabase/      Esquema SQL y políticas RLS (referencia)
-REPORTE.md     Análisis del estado de Aurea Catering
+REPORTE.md     Análisis del estado del proyecto
 ```
 
-**Aurea Catering** es un sistema de catering corporativo para una empresa
-ficticia, formado por las dos aplicaciones `aurea-*`. Van juntas porque
-comparten el sistema de diseño y los datos de demostración.
-
-Los tres proyectos se despliegan por separado: Vercel permite publicar cada
-subcarpeta como un proyecto independiente mediante la opción *Root Directory*.
+Las dos apps van en el mismo repositorio porque comparten 1 371 líneas de
+sistema de diseño y la misma semilla de datos. Se despliegan por separado:
+Vercel permite publicar cada subcarpeta como un proyecto independiente mediante
+la opción *Root Directory*.
 
 | Carpeta | Root Directory en Vercel | Variables de entorno |
 |---|---|---|
-| `portafolio` | `portafolio` | ninguna |
 | `aurea-web` | `aurea-web` | ninguna |
 | `aurea-admin` | `aurea-admin` | ninguna |
 
-Las dos apps de Aurea llevan un `vercel.json` que redirige cualquier ruta a
-`index.html`. Sin eso, entrar directamente en `/catalogo` o `/cotizaciones`
-daría 404: son SPA con enrutado de cliente, y el servidor no tiene un archivo
-en esas rutas.
+Ambas llevan un `vercel.json` que redirige cualquier ruta a `index.html`. Sin
+eso, entrar directamente en `/catalogo` o `/cotizaciones` daría 404: son SPA con
+enrutado de cliente, y el servidor no tiene un archivo en esas rutas.
 
 ---
 

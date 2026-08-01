@@ -45,3 +45,7 @@ Thumbs.db
 # proyecto: en el repositorio solo confundirían a quien lo revise.
 Aurea web/
 Aurea panel/
+
+# La web de portafolio vive en su propio repositorio, dentro de esta misma
+# carpeta. Se ignora aquí para que este repositorio contenga solo Aurea.
+portafolio/
