@@ -25,11 +25,9 @@ export function Nosotros() {
   const [error, setError] = useState<string | null>(null)
   const [errores, setErrores] = useState<Partial<Record<string, string>>>({})
 
-  const urlWhatsapp = env.whatsapp
-    ? `https://wa.me/${env.whatsapp}?text=${encodeURIComponent(
-        'Hola, quisiera cotizar un servicio de catering para mi empresa.',
-      )}`
-    : null
+  const urlWhatsapp = `https://wa.me/${env.whatsapp}?text=${encodeURIComponent(
+    'Hola, quisiera cotizar un servicio de catering para mi empresa.',
+  )}`
 
   async function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -167,9 +165,8 @@ export function Nosotros() {
               </dl>
             </div>
 
-            {urlWhatsapp ? (
-              <a
-                href={urlWhatsapp}
+            <a
+              href={urlWhatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="panel flex items-center gap-3 rounded-xl p-5 transition-transform duration-200 hover:-translate-y-0.5"
@@ -179,21 +176,11 @@ export function Nosotros() {
                     <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.14c-.25.7-1.44 1.33-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.06.92 2.21.08.15.13.32.02.52-.1.2-.16.32-.31.5l-.46.53c-.15.15-.31.32-.13.62.17.3.77 1.27 1.65 2.06 1.13 1.01 2.09 1.32 2.39 1.47.3.15.47.13.65-.08.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.35.07.12.07.72-.18 1.41Z" />
                   </svg>
                 </span>
-                <div>
-                  <h3 className="font-display font-semibold">WhatsApp</h3>
-                  <p className="text-sm text-fg-muted">Respuesta en horario laboral</p>
-                </div>
-              </a>
-            ) : (
-              <div className="panel rounded-xl p-5">
+              <div>
                 <h3 className="font-display font-semibold">WhatsApp</h3>
-                <p className="mt-1 text-sm text-fg-muted">
-                  Define <code className="font-mono text-xs">VITE_WHATSAPP_NUMERO</code>{' '}
-                  en <code className="font-mono text-xs">.env.local</code> para activar
-                  este enlace.
-                </p>
+                <p className="text-sm text-fg-muted">Respuesta en horario laboral</p>
               </div>
-            )}
+            </a>
           </div>
 
           {enviado ? (
