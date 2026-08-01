@@ -9,6 +9,12 @@ dist-ssr/
 .env.*
 !.env.example
 
+# Imágenes descargadas de Unsplash, a la espera de subirse a Supabase Storage.
+# Son material de paso: el destino real es el bucket, y la base de datos apunta
+# allí (ver supabase/07_migrar_imagenes.sql). En el repo solo serían 6 MB de
+# peso muerto.
+imagenes/
+
 # Despliegue
 .vercel
 
@@ -18,6 +24,9 @@ logs
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Permisos de Claude Code: son de esta máquina, no del proyecto.
+.claude/settings.local.json
 
 # Editores y sistema
 .vscode/*
