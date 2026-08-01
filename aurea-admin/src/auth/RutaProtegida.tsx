@@ -4,11 +4,12 @@ import { useAuth } from './useAuth'
 /**
  * Guarda de rutas.
  *
- * Es una comodidad de interfaz, no la barrera de seguridad: quien pase por aquí
- * sin token igualmente recibe cero filas, porque RLS filtra en el servidor.
+ * En modo demostración es solo una comodidad de interfaz: evita enseñar
+ * pantallas sin sesión, pero no protege nada, porque los datos están en el
+ * navegador de quien mira. Ver el comentario de AuthProvider.
  */
 export function RutaProtegida() {
-  const { sesion, cargando } = useAuth()
+  const { usuario, cargando } = useAuth()
   const ubicacion = useLocation()
 
   // Sin esta espera, al recargar se ve un parpadeo al login antes de que
@@ -25,7 +26,7 @@ export function RutaProtegida() {
     )
   }
 
-  if (!sesion) {
+  if (!usuario) {
     // `state` recuerda a dónde iba, para volver ahí tras el login.
     return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />
   }

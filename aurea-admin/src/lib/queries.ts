@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { conRetardo, copia, leerBase, mutar, nuevoId } from '@/demo/almacen'
 import type {
   CategoriaPlato,
   EstadoEvento,
@@ -7,6 +7,20 @@ import type {
   Plato,
 } from '@/types/database'
 
+/**
+ * Consultas del panel, resueltas contra el almacén local.
+ *
+ * A diferencia del sitio público, aquí no se filtra nada: el panel ve los
+ * paquetes en borrador y todas las cotizaciones, igual que hacía con el rol
+ * `authenticated` de Supabase.
+ *
+ * El cálculo de `total_estimado` lo hacía un trigger de PostgreSQL. Ahora vive
+ * en `recalcularTotal`, en un solo sitio, para que no se desincronice entre
+ * las tres operaciones que pueden alterarlo.
+ */
+
+const t = () => new Date().toISOString()
+
 /* ── Eventos / cotizaciones ──────────────────────────────────────────────── */
 
 export interface EventoConPaquete extends Evento {
@@ -14,52 +28,75 @@ export interface EventoConPaquete extends Evento {
 }
 
 export async function obtenerEventos(): Promise<EventoConPaquete[]> {
-  const { data, error } = await supabase
-    .from('eventos')
-    .select('*, paquete:paquetes(nombre, enfoque)')
-    .order('created_at', { ascending: false })
+  const base = leerBase()
 
-  if (error) throw new Error(error.message)
-  return (data ?? []) as EventoConPaquete[]
+  const conPaquete: EventoConPaquete[] = base.eventos
+    .map((e) => {
+      const paquete = base.paquetes.find((p) => p.id === e.paquete_id)
+      return {
+        ...copia(e),
+        paquete: paquete
+          ? { nombre: paquete.nombre, enfoque: paquete.enfoque }
+          : null,
+      }
+    })
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+
+  return conRetardo(conPaquete)
 }
 
-/**
- * Actualiza los campos internos de un evento.
- *
- * No envía `total_estimado`: lo recalcula el trigger eventos_calcular_total al
- * detectar el cambio en cargos_adicionales. Mandarlo desde el cliente sería
- * duplicar la regla de negocio en dos sitios.
- */
+/** Precio base por persona × comensales + cargos. Única fuente del total. */
+function recalcularTotal(
+  precioPorPersona: number,
+  personas: number,
+  cargos: number,
+): number {
+  return Math.round((precioPorPersona * personas + cargos) * 100) / 100
+}
+
 export async function actualizarEvento(
   id: string,
-  cambios: { estado?: EstadoEvento; cargos_adicionales?: number; comentarios?: string | null },
+  cambios: {
+    estado?: EstadoEvento
+    cargos_adicionales?: number
+    comentarios?: string | null
+  },
 ): Promise<Evento> {
-  const { data, error } = await supabase
-    .from('eventos')
-    .update(cambios)
-    .eq('id', id)
-    .select()
-    .single()
+  const actualizado = mutar((base) => {
+    const evento = base.eventos.find((e) => e.id === id)
+    if (!evento) throw new Error('La cotización ya no existe')
 
-  if (error) throw new Error(error.message)
-  return data as Evento
+    Object.assign(evento, cambios)
+
+    const paquete = base.paquetes.find((p) => p.id === evento.paquete_id)
+    evento.total_estimado = recalcularTotal(
+      paquete?.precio_por_persona ?? 0,
+      evento.num_personas,
+      evento.cargos_adicionales,
+    )
+    evento.updated_at = t()
+
+    return copia(evento)
+  })
+
+  return conRetardo(actualizado, 260)
 }
 
 export async function eliminarEvento(id: string): Promise<void> {
-  const { error } = await supabase.from('eventos').delete().eq('id', id)
-  if (error) throw new Error(error.message)
+  mutar((base) => {
+    base.eventos = base.eventos.filter((e) => e.id !== id)
+  })
+  await conRetardo(undefined, 260)
 }
 
 /* ── Paquetes ────────────────────────────────────────────────────────────── */
 
 export async function obtenerPaquetesAdmin(): Promise<Paquete[]> {
-  const { data, error } = await supabase
-    .from('paquetes')
-    .select('*')
-    .order('nombre')
-
-  if (error) throw new Error(error.message)
-  return data ?? []
+  const base = leerBase()
+  const ordenados = [...base.paquetes].sort((a, b) =>
+    a.nombre.localeCompare(b.nombre, 'es'),
+  )
+  return conRetardo(copia(ordenados))
 }
 
 export type DatosPaquete = Omit<Paquete, 'id' | 'created_at' | 'updated_at'>
@@ -68,60 +105,90 @@ export async function guardarPaquete(
   datos: DatosPaquete,
   id?: string,
 ): Promise<Paquete> {
-  const consulta = id
-    ? supabase.from('paquetes').update(datos).eq('id', id)
-    : supabase.from('paquetes').insert(datos)
+  const guardado = mutar((base) => {
+    if (id) {
+      const paquete = base.paquetes.find((p) => p.id === id)
+      if (!paquete) throw new Error('El paquete ya no existe')
+      Object.assign(paquete, datos, { updated_at: t() })
 
-  const { data, error } = await consulta.select().single()
-  if (error) throw new Error(error.message)
-  return data as Paquete
+      // Cambiar el precio obliga a rehacer los totales de sus cotizaciones:
+      // en la base de datos lo hacía el trigger, aquí hay que provocarlo.
+      for (const evento of base.eventos) {
+        if (evento.paquete_id !== id) continue
+        evento.total_estimado = recalcularTotal(
+          paquete.precio_por_persona,
+          evento.num_personas,
+          evento.cargos_adicionales,
+        )
+      }
+
+      return copia(paquete)
+    }
+
+    const nuevo: Paquete = {
+      ...datos,
+      id: nuevoId('paq'),
+      created_at: t(),
+      updated_at: t(),
+    }
+    base.paquetes.push(nuevo)
+    return copia(nuevo)
+  })
+
+  return conRetardo(guardado, 260)
 }
 
 export async function eliminarPaquete(id: string): Promise<void> {
-  const { error } = await supabase.from('paquetes').delete().eq('id', id)
-  if (error) throw new Error(error.message)
+  mutar((base) => {
+    base.paquetes = base.paquetes.filter((p) => p.id !== id)
+    // Equivalente al `on delete cascade` del esquema: sin esto quedarían
+    // relaciones apuntando a un paquete que ya no existe.
+    base.paquete_platos = base.paquete_platos.filter((r) => r.paquete_id !== id)
+    // Y al `on delete set null` de eventos.paquete_id.
+    for (const evento of base.eventos) {
+      if (evento.paquete_id === id) evento.paquete_id = null
+    }
+  })
+  await conRetardo(undefined, 260)
 }
 
-export async function alternarVisibilidad(id: string, visible: boolean): Promise<void> {
-  const { error } = await supabase.from('paquetes').update({ visible }).eq('id', id)
-  if (error) throw new Error(error.message)
+export async function alternarVisibilidad(
+  id: string,
+  visible: boolean,
+): Promise<void> {
+  mutar((base) => {
+    const paquete = base.paquetes.find((p) => p.id === id)
+    if (paquete) {
+      paquete.visible = visible
+      paquete.updated_at = t()
+    }
+  })
+  await conRetardo(undefined, 160)
 }
 
 /* ── Relación paquete ↔ platos ───────────────────────────────────────────── */
 
-export async function obtenerPlatosDePaquete(paqueteId: string): Promise<string[]> {
-  const { data, error } = await supabase
-    .from('paquete_platos')
-    .select('plato_id')
-    .eq('paquete_id', paqueteId)
-
-  if (error) throw new Error(error.message)
-  return (data ?? []).map((f) => f.plato_id as string)
+export async function obtenerPlatosDePaquete(
+  paqueteId: string,
+): Promise<string[]> {
+  const base = leerBase()
+  const ids = base.paquete_platos
+    .filter((r) => r.paquete_id === paqueteId)
+    .map((r) => r.plato_id)
+  return conRetardo(ids)
 }
 
-/**
- * Sincroniza los platos de un paquete.
- *
- * Borra e inserta en lugar de calcular el diff: son listas de una decena de
- * elementos y el borrado aquí no es destructivo (paquete_platos es la única
- * tabla donde la cuenta demo sí puede borrar, ver 02_rls.sql).
- */
 export async function guardarPlatosDePaquete(
   paqueteId: string,
   platoIds: string[],
 ): Promise<void> {
-  const { error: errorBorrado } = await supabase
-    .from('paquete_platos')
-    .delete()
-    .eq('paquete_id', paqueteId)
-  if (errorBorrado) throw new Error(errorBorrado.message)
-
-  if (platoIds.length === 0) return
-
-  const { error } = await supabase
-    .from('paquete_platos')
-    .insert(platoIds.map((plato_id) => ({ paquete_id: paqueteId, plato_id })))
-  if (error) throw new Error(error.message)
+  mutar((base) => {
+    base.paquete_platos = [
+      ...base.paquete_platos.filter((r) => r.paquete_id !== paqueteId),
+      ...platoIds.map((plato_id) => ({ paquete_id: paqueteId, plato_id })),
+    ]
+  })
+  await conRetardo(undefined, 160)
 }
 
 /* ── Platos y categorías ─────────────────────────────────────────────────── */
@@ -131,23 +198,27 @@ export interface PlatoConCategoria extends Plato {
 }
 
 export async function obtenerPlatos(): Promise<PlatoConCategoria[]> {
-  const { data, error } = await supabase
-    .from('platos')
-    .select('*, categoria:categorias_platos(id, nombre)')
-    .order('nombre')
+  const base = leerBase()
 
-  if (error) throw new Error(error.message)
-  return (data ?? []) as PlatoConCategoria[]
+  const conCategoria: PlatoConCategoria[] = base.platos
+    .map((p) => {
+      const categoria = base.categorias.find((c) => c.id === p.categoria_id)
+      return {
+        ...copia(p),
+        categoria: categoria
+          ? { id: categoria.id, nombre: categoria.nombre }
+          : null,
+      }
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+
+  return conRetardo(conCategoria)
 }
 
 export async function obtenerCategorias(): Promise<CategoriaPlato[]> {
-  const { data, error } = await supabase
-    .from('categorias_platos')
-    .select('*')
-    .order('orden')
-
-  if (error) throw new Error(error.message)
-  return data ?? []
+  const base = leerBase()
+  const ordenadas = [...base.categorias].sort((a, b) => a.orden - b.orden)
+  return conRetardo(copia(ordenadas))
 }
 
 export type DatosPlato = Pick<
@@ -155,17 +226,36 @@ export type DatosPlato = Pick<
   'nombre' | 'descripcion' | 'foto_url' | 'categoria_id'
 >
 
-export async function guardarPlato(datos: DatosPlato, id?: string): Promise<Plato> {
-  const consulta = id
-    ? supabase.from('platos').update(datos).eq('id', id)
-    : supabase.from('platos').insert(datos)
+export async function guardarPlato(
+  datos: DatosPlato,
+  id?: string,
+): Promise<Plato> {
+  const guardado = mutar((base) => {
+    if (id) {
+      const plato = base.platos.find((p) => p.id === id)
+      if (!plato) throw new Error('El plato ya no existe')
+      Object.assign(plato, datos, { updated_at: t() })
+      return copia(plato)
+    }
 
-  const { data, error } = await consulta.select().single()
-  if (error) throw new Error(error.message)
-  return data as Plato
+    const nuevo: Plato = {
+      ...datos,
+      id: nuevoId('plt'),
+      created_at: t(),
+      updated_at: t(),
+    }
+    base.platos.push(nuevo)
+    return copia(nuevo)
+  })
+
+  return conRetardo(guardado, 260)
 }
 
 export async function eliminarPlato(id: string): Promise<void> {
-  const { error } = await supabase.from('platos').delete().eq('id', id)
-  if (error) throw new Error(error.message)
+  mutar((base) => {
+    base.platos = base.platos.filter((p) => p.id !== id)
+    // El plato desaparece también de los paquetes que lo incluían.
+    base.paquete_platos = base.paquete_platos.filter((r) => r.plato_id !== id)
+  })
+  await conRetardo(undefined, 260)
 }

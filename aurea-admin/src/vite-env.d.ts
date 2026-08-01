@@ -1,10 +1,8 @@
 /// <reference types="vite/client" />
 
-interface ImportMetaEnv {
-  readonly VITE_SUPABASE_URL: string
-  readonly VITE_SUPABASE_ANON_KEY: string
-  readonly VITE_EMAIL_DEMO?: string
-}
+// La demo no necesita variables de entorno: los datos y las credenciales de
+// atrezo estan en el codigo.
+interface ImportMetaEnv {}
 
 interface ImportMeta {
   readonly env: ImportMetaEnv

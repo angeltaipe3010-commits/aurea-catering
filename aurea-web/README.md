@@ -1,46 +1,39 @@
 # Aurea Catering — sitio público
 
-Sitio de venta de un servicio de catering corporativo ficticio. Comparte base de
-datos Supabase con `aurea-admin`, el panel interno.
+Sitio de venta de un servicio de catering corporativo ficticio. Comparte el
+sistema de diseño y los datos de demostración con `aurea-admin`, el panel
+interno.
 
-**Stack:** React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Supabase
+**Stack:** React 19 · TypeScript · Vite 8 · Tailwind CSS 4
 
 ## Puesta en marcha
 
-```bash
-npm install
-```
-
-Copia `.env.example` a `.env.local` y rellena los datos de tu proyecto Supabase
-(Project Settings › API):
+Sin backend ni variables de entorno:
 
 ```bash
-cp .env.example .env.local
+npm install && npm run dev
 ```
 
-```bash
-npm run dev
-```
-
-La clave `anon` es pública por diseño. Lo que protege los datos son las
-políticas RLS de `../supabase/02_rls.sql`, no el secreto de la clave. Nunca
-pongas aquí la `service_role`.
+Los datos salen de `src/demo/semilla.ts` y se guardan en el `localStorage` del
+visitante. Ver el [README raíz](../README.md#modo-demostración).
 
 ## Páginas
 
-| Ruta            | Contenido                                                        |
-| --------------- | ---------------------------------------------------------------- |
+| Ruta            | Contenido                                                         |
+| --------------- | ----------------------------------------------------------------- |
 | `/`             | Hero, cómo funciona, 3 paquetes destacados, confianza, CTA        |
 | `/catalogo`     | Grid de paquetes con filtro por enfoque (el filtro vive en la URL) |
 | `/paquete/:id`  | Detalle, platos incluidos y formulario de cotización              |
 | `/nosotros`     | Historia, zona de cobertura con mapa, contacto y WhatsApp         |
 
+Los identificadores son slugs, no UUID: `/paquete/coffee-break-express` es
+legible y, sobre todo, un enlace compartido funciona en otro navegador.
+
 ## Estado
 
-Fase 1 construida. **Sin verificar contra datos reales:** en este equipo no hay
-proyecto Supabase conectado, así que las pantallas se han visto solo en su
-estado de carga y de error. El catálogo con paquetes reales está pendiente de
-comprobación.
+Fase 1 construida y **verificada end-to-end**: catálogo, filtros, detalle,
+bloqueo de paquetes en borrador y envío de una cotización con sus reglas de
+negocio (estado forzado, cargos a cero, total recalculado).
 
 ## Sistema de diseño
 
@@ -141,9 +134,13 @@ escala: escalar una tarjeta dentro de una grilla empuja a sus vecinas. Y respeta
 
 `ThemeProvider` escribe la clase `.dark` en `<html>`; el CSS no consulta
 `prefers-color-scheme` directamente, para que una elección explícita del usuario
-gane siempre a la preferencia del sistema. El selector tiene tres estados
-(claro / sistema / oscuro): con un interruptor de dos no se puede volver a
-"seguir al sistema".
+gane siempre a la preferencia del sistema.
+
+El selector expone dos estados, claro y oscuro. En la primera visita, sin
+elección guardada, se sigue la preferencia del sistema operativo y se marca como
+activo el tema que realmente se está viendo. Contrapartida asumida: una vez
+elegido uno explícitamente, no hay forma desde la interfaz de volver al modo
+automático.
 
 El script en línea de `index.html` aplica el tema antes del primer pintado. Si
 tocas la lógica de `ThemeProvider.tsx`, hay que actualizarlo también.
@@ -153,15 +150,17 @@ tocas la lógica de `ThemeProvider.tsx`, hay que actualizarlo también.
 ```
 src/
   components/ui/   Primitivos compartidos con aurea-admin
-  lib/             cliente Supabase, entorno, constantes de dominio, cn()
+  demo/            semilla.ts (datos fijos) y almacen.ts (CRUD + localStorage)
+  lib/             queries.ts, constantes de dominio, cn()
   styles/          tokens.css · base.css · utilities.css
   theme/           ThemeProvider y su contexto
-  types/           tipos de la base de datos
+  types/           tipos del modelo de datos
 ```
 
-`src/lib/constants.ts` y `src/types/database.ts` deben coincidir con
-`../supabase/01_schema.sql`. Si se añade un enfoque de paquete hay que tocar el
-SQL y esos dos archivos en ambos repos.
+`src/demo/semilla.ts` está **generado** desde `../supabase/03_seed.sql` y
+`04_catalogo_ampliado.sql`; no se edita a mano. `src/lib/constants.ts` y
+`src/types/database.ts` siguen reflejando el esquema de `../supabase/`, que se
+conserva como referencia por si se vuelve a conectar un backend.
 
 ## Comandos
 

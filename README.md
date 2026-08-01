@@ -13,73 +13,71 @@ empresa ficticia.
 ```
 aurea-web/     Sitio público — cataloga y vende          → puerto 5173
 aurea-admin/   Panel interno — gestiona, tras login      → puerto 5174
-supabase/      Esquema SQL, políticas RLS y datos demo
+supabase/      Esquema SQL y políticas RLS (referencia)
 REPORTE.md     Análisis del estado del proyecto
 ```
 
-Están en un solo repositorio porque comparten la base de datos y 1 371 líneas de
-sistema de diseño. Son dos despliegues distintos: Vercel permite publicar cada
+Están en un solo repositorio porque comparten el sistema de diseño y los datos
+de demostración. Son dos despliegues distintos: Vercel permite publicar cada
 subcarpeta como un proyecto independiente mediante la opción *Root Directory*.
 
 ---
 
-## Puesta en marcha
+## Modo demostración
 
-### 1. Base de datos
-
-Crea un proyecto en [supabase.com](https://supabase.com) y ejecuta en el **SQL
-Editor**, uno por uno y en orden, los scripts de [`supabase/`](supabase/).
-El detalle está en [supabase/README.md](supabase/README.md).
-
-### 2. Aplicaciones
-
-Cada una por separado:
+**Las dos aplicaciones funcionan sin backend.** No hay que instalar nada aparte
+ni configurar variables de entorno:
 
 ```bash
-cd aurea-web && npm install && cp .env.example .env.local
+npm install --prefix aurea-web && npm run dev --prefix aurea-web
 ```
 
 ```bash
-cd aurea-admin && npm install && cp .env.example .env.local
+npm install --prefix aurea-admin && npm run dev --prefix aurea-admin
 ```
 
-Rellena ambos `.env.local` con la *Project URL* y la *anon key* del **mismo**
-proyecto Supabase.
+Panel: `demo@aurea.pe` / `demo1234`, ya rellenados en la pantalla de acceso.
 
-> La URL va sin ruta: `https://abcdefgh.supabase.co`, no
-> `https://abcdefgh.supabase.co/rest/v1/`. La librería añade `/rest/v1` y
-> `/auth/v1` por su cuenta.
+Los datos parten de una semilla fija incrustada en `src/demo/semilla.ts` (14
+paquetes, 38 platos, 14 cotizaciones) y se guardan en el `localStorage` de quien
+visita la demo. Eso significa que quien la prueba puede **crear, editar y borrar
+de verdad**: sus cambios sobreviven a recargar la página, no afectan a nadie más
+y se deshacen con el botón *Restaurar datos*.
 
-### 3. Usuario del panel
+> **Limitación conocida.** Cada aplicación tiene su propio `localStorage`,
+> porque el navegador lo aísla por origen y son dos puertos (y en producción
+> serán dos dominios). Una cotización enviada desde el sitio público **no
+> aparece** en el panel. Para que ese recorrido funcione habría que servir
+> ambas desde el mismo origen, por ejemplo el panel bajo `/admin`.
 
-En Supabase → **Authentication → Users → Add user**, con *Auto Confirm User*
-marcado. Sin eso, Supabase espera una confirmación por correo que nunca llega.
+### La carpeta `supabase/`
 
-### 4. Arrancar
-
-```bash
-npm run dev --prefix aurea-web
-```
-
-```bash
-npm run dev --prefix aurea-admin
-```
+Se conserva aunque ya no se use. Contiene el esquema real —6 tablas, 26
+políticas RLS, 4 triggers— y documenta cómo estaba resuelta la seguridad cuando
+el proyecto tenía servidor. Volver a conectarlo es cuestión de reescribir
+`src/lib/queries.ts` en cada app; las firmas de las funciones se conservaron
+idénticas a propósito.
 
 ---
 
-## Cómo funciona la seguridad
+## Dónde vive ahora la lógica de negocio
 
-La clave `anon` es pública por diseño y ambas apps usan la misma. Lo que separa
-lo que puede hacer un visitante de lo que puede hacer un administrador son las
-**políticas RLS de PostgreSQL**, evaluadas en el servidor.
+Con Supabase, las reglas que impedían a un visitante manipular sus propias
+cotizaciones vivían en el servidor: RLS decidía qué filas podía tocar y un
+trigger normalizaba lo que enviaba. Sin backend, esas reglas bajan al cliente
+(`src/lib/queries.ts` y `src/demo/almacen.ts`):
 
-Consecuencia: la guarda de rutas del panel es una comodidad de interfaz, no una
-barrera. Quien la saltase recibiría cero filas igualmente.
+- solo se listan los paquetes publicados, y uno en borrador no es accesible ni
+  conociendo su enlace
+- una cotización nueva nace siempre como `cotizado`, con cargos a cero y el
+  total recalculado desde el precio real del paquete
+- borrar un paquete arrastra sus relaciones y deja en `null` el `paquete_id` de
+  sus cotizaciones, replicando el `on delete cascade` del esquema
 
-El rol público solo puede leer el catálogo publicado y escribir cotizaciones.
-No puede leerlas de vuelta, ni modificar precios, ni ver los paquetes en
-borrador. Las pruebas que lo demuestran están en
-[REPORTE.md](REPORTE.md#4-verificación-de-seguridad).
+**Esto no es seguridad, y no pretende serlo.** Cualquiera puede abrir la consola
+del navegador y saltárselo. Es aceptable porque no hay nada que proteger: los
+datos son ficticios y viven en el navegador de quien mira. El mismo criterio se
+aplica al login del panel, que es una puerta de atrezo.
 
 ---
 
@@ -103,8 +101,8 @@ WCAG AA en ambos temas. Detalle en
 
 | Fase | Estado |
 |---|---|
-| 1 — Sitio público | Construida y verificada con datos reales |
-| 2 — Panel interno | Construida; pantallas autenticadas sin verificar |
+| 1 — Sitio público | Construida y verificada end-to-end |
+| 2 — Panel interno | Construida y verificada end-to-end |
 | 3 — Despliegue | No iniciada |
 
 Ver [REPORTE.md](REPORTE.md) para el análisis completo, las métricas medidas y

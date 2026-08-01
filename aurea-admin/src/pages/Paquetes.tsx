@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/Button'
 import { InputField, SelectField, TextareaField } from '@/components/ui/Field'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useConsulta } from '@/hooks/useConsulta'
-import { useAuth } from '@/auth/useAuth'
 import {
   alternarVisibilidad,
   eliminarPaquete,
@@ -22,7 +21,6 @@ import type { EnfoquePaquete, Paquete } from '@/types/database'
 export function Paquetes() {
   const paquetes = useConsulta(obtenerPaquetesAdmin)
   const platos = useConsulta(obtenerPlatos)
-  const { esDemo } = useAuth()
 
   const [editando, setEditando] = useState<Paquete | null>(null)
   const [creando, setCreando] = useState(false)
@@ -141,16 +139,14 @@ export function Paquetes() {
                 >
                   {paquete.visible ? 'Ocultar' : 'Publicar'}
                 </Button>
-                {!esDemo && (
-                  <Button
-                    tamano="sm"
-                    variante="fantasma"
-                    className="ml-auto text-danger"
-                    onClick={() => borrar(paquete)}
-                  >
-                    Eliminar
-                  </Button>
-                )}
+                <Button
+                  tamano="sm"
+                  variante="fantasma"
+                  className="ml-auto text-danger"
+                  onClick={() => borrar(paquete)}
+                >
+                  Eliminar
+                </Button>
               </div>
             </article>
           ))}

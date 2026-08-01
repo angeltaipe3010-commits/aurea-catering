@@ -5,15 +5,15 @@ import { InputField } from '@/components/ui/Field'
 import { Logo } from '@/components/ui/Logo'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { useAuth } from '@/auth/useAuth'
-import { env } from '@/lib/env'
+import { USUARIO_DEMO } from '@/auth/auth-context'
 
 export function Login() {
-  const { sesion, cargando, entrar } = useAuth()
+  const { usuario, cargando, entrar } = useAuth()
   const ubicacion = useLocation()
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  if (!cargando && sesion) {
+  if (!cargando && usuario) {
     const destino = (ubicacion.state as { desde?: string } | null)?.desde ?? '/'
     return <Navigate to={destino} replace />
   }
@@ -55,12 +55,15 @@ export function Login() {
               Panel de administración de Aurea Catering.
             </p>
 
+            {/* Credenciales ya escritas: quien abre una demo no debería tener
+                que teclear nada para pasar de la primera pantalla. */}
             <div className="mt-6 flex flex-col gap-4">
               <InputField
                 etiqueta="Correo electrónico"
                 name="email"
                 type="email"
                 autoComplete="email"
+                defaultValue={USUARIO_DEMO.email}
                 requerido
                 autoFocus
               />
@@ -69,6 +72,7 @@ export function Login() {
                 name="contrasena"
                 type="password"
                 autoComplete="current-password"
+                defaultValue={USUARIO_DEMO.contrasena}
                 requerido
               />
             </div>
@@ -91,13 +95,15 @@ export function Login() {
               Entrar
             </Button>
 
-            {env.emailDemo && (
-              <p className="mt-5 rounded-md bg-brand-soft px-3 py-2.5 text-xs text-brand-soft-fg">
-                Cuenta de demostración:{' '}
-                <span className="font-mono">{env.emailDemo}</span>. Puede ver y
-                editar, pero no eliminar.
+            <div className="mt-5 rounded-md bg-brand-soft px-3 py-2.5 text-xs text-brand-soft-fg">
+              <p className="font-semibold">Modo demostración</p>
+              <p className="mt-1">
+                Entra con <span className="font-mono">{USUARIO_DEMO.email}</span>{' '}
+                / <span className="font-mono">{USUARIO_DEMO.contrasena}</span>,
+                ya rellenados. Los datos viven en tu navegador: puedes crear,
+                editar y borrar sin afectar a nadie.
               </p>
-            )}
+            </div>
           </form>
         </div>
       </div>

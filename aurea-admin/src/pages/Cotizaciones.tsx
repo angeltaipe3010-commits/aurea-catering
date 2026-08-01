@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/Button'
 import { InputField, SelectField } from '@/components/ui/Field'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useConsulta } from '@/hooks/useConsulta'
-import { useAuth } from '@/auth/useAuth'
 import {
   actualizarEvento,
   eliminarEvento,
@@ -18,7 +17,6 @@ import type { EstadoEvento } from '@/types/database'
 
 export function Cotizaciones() {
   const { datos, cargando, error, reintentar } = useConsulta(obtenerEventos)
-  const { esDemo } = useAuth()
 
   const [busqueda, setBusqueda] = useState('')
   const [filtroEstado, setFiltroEstado] = useState<EstadoEvento | ''>('')
@@ -172,7 +170,6 @@ export function Cotizaciones() {
 
       <DetalleCotizacion
         evento={seleccionado}
-        esDemo={esDemo}
         onCerrar={() => setSeleccionado(null)}
         onGuardado={() => {
           setSeleccionado(null)
@@ -187,12 +184,10 @@ export function Cotizaciones() {
 
 function DetalleCotizacion({
   evento,
-  esDemo,
   onCerrar,
   onGuardado,
 }: {
   evento: EventoConPaquete | null
-  esDemo: boolean
   onCerrar: () => void
   onGuardado: () => void
 }) {
@@ -257,17 +252,15 @@ function DetalleCotizacion({
       pie={
         evento && (
           <>
-            {!esDemo && (
-              <Button
-                variante="peligro"
-                tamano="sm"
-                onClick={borrar}
-                disabled={guardando}
-                className="mr-auto"
-              >
-                Eliminar
-              </Button>
-            )}
+            <Button
+              variante="peligro"
+              tamano="sm"
+              onClick={borrar}
+              disabled={guardando}
+              className="mr-auto"
+            >
+              Eliminar
+            </Button>
             <Button variante="fantasma" tamano="sm" onClick={onCerrar}>
               Cancelar
             </Button>
@@ -371,17 +364,10 @@ function DetalleCotizacion({
                   <span className="tabular">{moneda(base + (Number(cargos) || 0))}</span>
                 </div>
                 <p className="mt-2 text-xs text-brand-soft-fg/80">
-                  El total definitivo lo recalcula la base de datos al guardar.
+                  El total se recalcula al guardar.
                 </p>
               </div>
-
             </div>
-
-            {esDemo && (
-              <p className="mt-4 rounded-md bg-warning-soft px-3 py-2 text-xs text-warning-soft-fg">
-                La cuenta de demostración puede editar pero no eliminar.
-              </p>
-            )}
 
             {error && (
               <p

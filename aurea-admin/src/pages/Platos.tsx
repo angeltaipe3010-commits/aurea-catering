@@ -6,7 +6,6 @@ import { InputField, SelectField, TextareaField } from '@/components/ui/Field'
 import { Imagen } from '@/components/ui/Imagen'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useConsulta } from '@/hooks/useConsulta'
-import { useAuth } from '@/auth/useAuth'
 import {
   eliminarPlato,
   guardarPlato,
@@ -18,7 +17,6 @@ import {
 export function Platos() {
   const platos = useConsulta(obtenerPlatos)
   const categorias = useConsulta(obtenerCategorias)
-  const { esDemo } = useAuth()
 
   const [busqueda, setBusqueda] = useState('')
   const [editando, setEditando] = useState<PlatoConCategoria | null>(null)
@@ -138,16 +136,14 @@ export function Platos() {
                         >
                           Editar
                         </Button>
-                        {!esDemo && (
-                          <Button
-                            tamano="sm"
-                            variante="fantasma"
-                            className="text-danger"
-                            onClick={() => borrar(plato)}
-                          >
-                            Eliminar
-                          </Button>
-                        )}
+                        <Button
+                          tamano="sm"
+                          variante="fantasma"
+                          className="text-danger"
+                          onClick={() => borrar(plato)}
+                        >
+                          Eliminar
+                        </Button>
                       </div>
                     </td>
                   </tr>

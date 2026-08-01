@@ -6,6 +6,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
+import { AvisoDemo } from '@/components/AvisoDemo'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/Button'
@@ -61,6 +62,7 @@ export default function App() {
           Saltar al contenido
         </a>
 
+        <AvisoDemo />
         <Header />
 
         <main id="contenido" className="flex-1">

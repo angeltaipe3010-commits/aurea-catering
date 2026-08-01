@@ -53,8 +53,8 @@ export function Dashboard() {
           <p className="font-display font-semibold">No se pudieron cargar los datos</p>
           <p className="mt-1 text-sm text-fg-muted">{error}</p>
           <p className="mt-3 text-xs text-fg-subtle">
-            Revisa <code className="font-mono">.env.local</code> y que los scripts de{' '}
-            <code className="font-mono">supabase/</code> se hayan ejecutado.
+            En modo demostración los datos viven en tu navegador. Puedes
+            restaurarlos desde la barra lateral.
           </p>
         </div>
       </>

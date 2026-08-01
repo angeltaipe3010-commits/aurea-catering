@@ -28,9 +28,8 @@ export function ErrorCarga({
         <p className="mt-1 max-w-md text-sm text-fg-muted">{mensaje}</p>
       </div>
       <p className="max-w-md text-xs text-fg-subtle">
-        Revisa que <code className="font-mono">.env.local</code> tenga tus claves de
-        Supabase y que los scripts de <code className="font-mono">supabase/</code> se
-        hayan ejecutado.
+        En modo demostración los datos viven en tu navegador. Si el problema
+        persiste, restaura los datos desde el aviso de arriba.
       </p>
       {onReintentar && (
         <Button variante="contorno" tamano="sm" onClick={onReintentar}>

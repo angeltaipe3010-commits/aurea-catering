@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { reiniciar } from '@/demo/almacen'
 import { Logo } from '@/components/ui/Logo'
 import { Badge } from '@/components/ui/Badge'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
@@ -43,7 +44,20 @@ const ENLACES = [
 ]
 
 export function Sidebar({ onNavegar }: { onNavegar?: () => void }) {
-  const { usuario, esDemo, salir } = useAuth()
+  const { usuario, salir } = useAuth()
+  const [confirmando, setConfirmando] = useState(false)
+
+  function alRestaurar() {
+    // Aquí siempre se confirma: en el panel es fácil llevar rato editando y un
+    // clic accidental borraría ese trabajo.
+    if (confirmando) {
+      reiniciar()
+      window.location.reload()
+      return
+    }
+    setConfirmando(true)
+    window.setTimeout(() => setConfirmando(false), 4000)
+  }
 
   return (
     <div className="panel flex h-full flex-col rounded-2xl p-4">
@@ -84,23 +98,29 @@ export function Sidebar({ onNavegar }: { onNavegar?: () => void }) {
       </nav>
 
       <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
-        {/* La etiqueta lleva solo "Cuenta demo": en versalitas espaciadas, la
-            frase completa desbordaba la barra. El matiz va debajo, en texto
+        {/* La etiqueta lleva solo "Demostración": en versalitas espaciadas, una
+            frase larga desbordaba la barra. El matiz va debajo, en texto
             normal, que además se lee mejor. */}
-        {esDemo && (
-          <div className="flex flex-col gap-1.5">
-            <Badge tono="aviso" conPunto className="self-start">
-              Cuenta demo
-            </Badge>
-            <p className="px-1 text-xs leading-snug text-fg-subtle">
-              Puedes ver y editar, pero no eliminar.
-            </p>
-          </div>
-        )}
+        <div className="flex flex-col gap-1.5">
+          <Badge tono="aviso" conPunto className="self-start">
+            Demostración
+          </Badge>
+          <p className="px-1 text-xs leading-snug text-fg-subtle">
+            Los datos se guardan en tu navegador. Puedes crear, editar y borrar
+            libremente.
+          </p>
+          <button
+            type="button"
+            onClick={alRestaurar}
+            className="self-start rounded-xs px-1 text-xs font-semibold tracking-[0.06em] text-brand uppercase transition-colors hover:bg-brand-soft"
+          >
+            {confirmando ? '¿Seguro? Pulsa otra vez' : 'Restaurar datos'}
+          </button>
+        </div>
 
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{usuario?.email}</p>
+            <p className="truncate text-sm font-medium">{usuario}</p>
             <p className="text-xs text-fg-subtle">Dueño del negocio</p>
           </div>
           <ThemeToggle />

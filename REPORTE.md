@@ -125,9 +125,9 @@ blindaje no se activaría jamás.
 | `paquetes` | 13 (de 14; 1 en borrador) |
 | `platos` | 38 |
 | `categorias_platos` | 7 |
-| `paquete_platos` | 70 (de 79) |
+| `paquete_platos` | 70 (de 78) |
 
-Las 9 relaciones ocultas corresponden exactamente a los platos del paquete en
+Las 8 relaciones ocultas corresponden exactamente a los platos del paquete en
 borrador. La tabla puente filtra por visibilidad del paquete padre, de modo que
 no se puede reconstruir la composición de un borrador.
 
