@@ -49,3 +49,6 @@ Aurea panel/
 # La web de portafolio vive en su propio repositorio, dentro de esta misma
 # carpeta. Se ignora aquí para que este repositorio contenga solo Aurea.
 portafolio/
+
+# Configuración local de herramientas de desarrollo
+.claude/
